@@ -1,0 +1,957 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Nocta</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Sentezlenmiş beyaz/pembe/kahverengi gürültü ve doğa sesleriyle uyku ve odaklanma karıştırıcısı.">
+<meta name="theme-color" content="#0A0E1B">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Nocta">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,400..600&amp;family=Manrope:wght@400;500;600;700;800&amp;family=IBM+Plex+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0A0E1B;
+    --surface:#131A2E;
+    --surface-2:#1C2540;
+    --surface-3:#242F52;
+    --border:#2A3352;
+    --text:#EDEFF7;
+    --text-dim:#8D96B8;
+    --text-faint:#5C6488;
+    --accent:#E9B368;
+    --accent-dim:#B98F52;
+    --accent-ink:#2B1B05;
+    --danger:#E88B7D;
+    --font-display:'Fraunces', Georgia, serif;
+    --font-body:'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono:'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+    --radius-lg:22px;
+    --radius-md:16px;
+    --radius-sm:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  button{font-family:inherit;}
+  h1,h2,h3{font-family:var(--font-display); margin:0; text-wrap:balance;}
+  p{margin:0;}
+  ul{margin:0; padding:0; list-style:none;}
+  :focus-visible{outline:2px solid var(--accent); outline-offset:2px; border-radius:6px;}
+
+  .app{
+    max-width:480px;
+    margin:0 auto;
+    position:relative;
+    min-height:100vh;
+    padding-bottom:168px;
+  }
+
+  /* ---------- Hero ---------- */
+  .hero{
+    position:relative;
+    padding:44px 24px 30px;
+    overflow:hidden;
+    text-align:center;
+    border-bottom:1px solid var(--border);
+  }
+  .stars-bg{position:absolute; inset:0; width:100%; height:100%; display:block;}
+  .hero-inner{position:relative; z-index:1;}
+  .wordmark{
+    font-family:var(--font-display);
+    font-style:italic;
+    font-weight:500;
+    font-size:44px;
+    letter-spacing:0.5px;
+    color:var(--text);
+  }
+  .wordmark .a{color:var(--accent);}
+  .tagline{
+    margin-top:8px;
+    color:var(--text-dim);
+    font-size:14.5px;
+    letter-spacing:0.2px;
+  }
+  .plan-pill{
+    display:inline-flex; align-items:center; gap:6px;
+    margin-top:16px;
+    padding:6px 12px;
+    border-radius:999px;
+    background:var(--surface-2);
+    border:1px solid var(--border);
+    font-family:var(--font-mono);
+    font-size:11px;
+    letter-spacing:0.6px;
+    color:var(--text-dim);
+  }
+  .plan-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+
+  /* ---------- Layout ---------- */
+  .content{padding:28px 20px 8px; display:flex; flex-direction:column; gap:34px;}
+  .section-head{display:flex; align-items:baseline; justify-content:space-between; margin-bottom:14px; gap:10px;}
+  .section-head h2{font-size:19px; font-weight:500; font-style:italic;}
+  .hint{font-size:12px; color:var(--text-faint); text-align:right;}
+
+  /* ---------- Sound grid ---------- */
+  .sound-grid{display:grid; grid-template-columns:1fr 1fr; gap:12px;}
+  .tile{
+    background:var(--surface);
+    border:1px solid var(--border);
+    border-radius:var(--radius-md);
+    padding:14px 14px 12px;
+    display:flex; flex-direction:column; gap:10px;
+    cursor:pointer;
+    transition:border-color .2s ease, background .2s ease, box-shadow .2s ease;
+    position:relative;
+  }
+  .tile:hover{border-color:var(--surface-3);}
+  .tile.active{
+    background:linear-gradient(165deg, var(--surface-2), var(--surface));
+    border-color:var(--accent-dim);
+    box-shadow:0 0 0 1px rgba(233,179,104,0.15), 0 8px 24px -12px rgba(233,179,104,0.35);
+  }
+  .tile.locked{cursor:pointer;}
+  .tile.disabled{cursor:default; opacity:0.45;}
+  .tile-top{display:flex; align-items:flex-start; justify-content:space-between;}
+  .tile-icon{
+    width:34px; height:34px; color:var(--text-dim);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .tile.active .tile-icon{color:var(--accent);}
+  .tile-icon svg{width:100%; height:100%;}
+  .tile-badge{
+    font-family:var(--font-mono); font-size:9.5px; letter-spacing:0.5px;
+    padding:3px 6px; border-radius:6px; color:var(--text-faint);
+    background:var(--surface-2); border:1px solid var(--border);
+  }
+  .tile-badge.pro{color:var(--accent-ink); background:var(--accent); border-color:var(--accent);}
+  .tile-name{font-size:14px; font-weight:600; color:var(--text);}
+  .tile.disabled .tile-name{color:var(--text-faint);}
+  .eq{display:flex; align-items:flex-end; gap:2.5px; height:12px;}
+  .eq span{width:3px; background:var(--accent); border-radius:2px; opacity:0.35; height:20%;}
+  .tile.active .eq span{opacity:1; animation:eqBounce 1.1s ease-in-out infinite;}
+  .tile.active .eq span:nth-child(1){animation-delay:-0.9s;}
+  .tile.active .eq span:nth-child(2){animation-delay:-0.5s;}
+  .tile.active .eq span:nth-child(3){animation-delay:-1.1s;}
+  .tile.active .eq span:nth-child(4){animation-delay:-0.2s;}
+  @keyframes eqBounce{
+    0%,100%{height:20%;} 50%{height:100%;}
+  }
+  .tile-vol{width:100%; accent-color:var(--accent); opacity:0.35; pointer-events:none;}
+  .tile.active .tile-vol{opacity:1; pointer-events:auto;}
+  input[type=range]{
+    -webkit-appearance:none; appearance:none;
+    height:4px; border-radius:2px; background:var(--surface-3); outline:none;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none; width:14px; height:14px; border-radius:50%;
+    background:var(--accent); border:2px solid var(--bg); cursor:pointer;
+    box-shadow:0 0 0 1px var(--accent-dim);
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px; height:14px; border-radius:50%; background:var(--accent);
+    border:2px solid var(--bg); cursor:pointer;
+  }
+
+  /* ---------- Timer ---------- */
+  .timer-card{
+    background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-lg);
+    padding:22px 18px; display:flex; flex-direction:column; align-items:center; gap:16px;
+  }
+  .timer-ring-wrap{position:relative; width:112px; height:112px;}
+  #timerRing{width:112px; height:112px;}
+  .timer-readout{
+    position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+    font-family:var(--font-mono); font-size:17px; font-variant-numeric:tabular-nums;
+    color:var(--text);
+  }
+  .timer-chips{display:flex; flex-wrap:wrap; gap:8px; justify-content:center;}
+  .chip{
+    font-family:var(--font-mono); font-size:12px; letter-spacing:0.3px;
+    padding:8px 13px; border-radius:999px; border:1px solid var(--border);
+    background:var(--surface-2); color:var(--text-dim); cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--accent-dim);}
+  .chip.selected{background:var(--accent); border-color:var(--accent); color:var(--accent-ink); font-weight:600;}
+
+  /* ---------- Presets ---------- */
+  .presets-row{display:flex; gap:10px; overflow-x:auto; padding-bottom:4px; scrollbar-width:thin;}
+  .preset-chip{
+    flex:0 0 auto; display:flex; align-items:center; gap:8px;
+    background:var(--surface); border:1px solid var(--border); border-radius:999px;
+    padding:9px 8px 9px 14px; font-size:13px; color:var(--text); cursor:pointer;
+  }
+  .preset-chip:hover{border-color:var(--accent-dim);}
+  .preset-chip .del{
+    width:20px; height:20px; border-radius:50%; display:flex; align-items:center; justify-content:center;
+    color:var(--text-faint); background:var(--surface-2); font-size:13px; line-height:1;
+  }
+  .preset-chip .del:hover{color:var(--danger);}
+  .preset-empty{font-size:13px; color:var(--text-faint); padding:6px 2px;}
+  .preset-locked{
+    flex:0 0 auto; display:flex; align-items:center; gap:6px;
+    border:1px dashed var(--border); border-radius:999px; padding:9px 14px;
+    font-size:12.5px; color:var(--text-faint); cursor:pointer;
+  }
+  .save-preset-btn{
+    font-family:var(--font-mono); font-size:11.5px; color:var(--accent);
+    background:transparent; border:1px solid var(--accent-dim); border-radius:999px;
+    padding:6px 12px; cursor:pointer;
+  }
+  .save-row{display:flex; gap:8px; margin-top:10px;}
+  .save-row input{
+    flex:1; background:var(--surface-2); border:1px solid var(--border); border-radius:var(--radius-sm);
+    padding:9px 12px; color:var(--text); font-size:13px; font-family:var(--font-body);
+  }
+  .save-row button{
+    background:var(--accent); color:var(--accent-ink); border:none; border-radius:var(--radius-sm);
+    padding:9px 14px; font-size:13px; font-weight:700; cursor:pointer;
+  }
+  .save-row{display:none;}
+  .save-row.open{display:flex;}
+
+  footer.foot{padding:6px 20px 4px; text-align:center;}
+  .foot p{font-size:11px; color:var(--text-faint); line-height:1.6;}
+  .foot button{background:none; border:none; color:var(--text-faint); text-decoration:underline; font-size:11px; cursor:pointer; padding:0;}
+
+  /* ---------- Bottom dock ---------- */
+  .bottom-dock{
+    position:fixed; left:50%; bottom:0; transform:translateX(-50%);
+    width:100%; max-width:480px; z-index:40;
+    padding-bottom:env(safe-area-inset-bottom);
+    background:linear-gradient(180deg, rgba(10,14,27,0) 0%, var(--bg) 30%);
+  }
+  .ad-banner{
+    margin:0 14px 8px; padding:10px 14px; border-radius:14px;
+    background:var(--surface); border:1px solid var(--border);
+    display:flex; flex-direction:column; gap:2px;
+  }
+  .ad-label{font-family:var(--font-mono); font-size:9px; letter-spacing:1px; color:var(--text-faint);}
+  .ad-banner p{font-size:11.5px; color:var(--text-faint);}
+  .ad-banner.hidden{display:none;}
+
+  .player-bar{
+    margin:0 14px 14px; padding:10px 12px;
+    background:var(--surface-2); border:1px solid var(--border); border-radius:18px;
+    display:flex; align-items:center; gap:12px;
+    box-shadow:0 12px 30px -10px rgba(0,0,0,0.55);
+  }
+  .master-toggle{
+    width:42px; height:42px; border-radius:50%; flex:0 0 auto;
+    background:var(--accent); color:var(--accent-ink); border:none;
+    display:flex; align-items:center; justify-content:center; cursor:pointer;
+  }
+  .master-toggle[disabled]{background:var(--surface-3); color:var(--text-faint); cursor:default;}
+  .master-toggle svg{width:18px; height:18px;}
+  .player-info{flex:1; min-width:0;}
+  .player-info .status{font-size:13.5px; font-weight:600; color:var(--text); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; display:block;}
+  .player-info .sub{font-family:var(--font-mono); font-size:10.5px; color:var(--text-dim);}
+  .upgrade-chip{
+    font-family:var(--font-mono); font-weight:700; font-size:11px; letter-spacing:0.5px;
+    background:var(--accent); color:var(--accent-ink); border:none; border-radius:999px;
+    padding:8px 12px; cursor:pointer; flex:0 0 auto;
+  }
+  .upgrade-chip.is-pro{background:var(--surface-3); color:var(--accent);}
+
+  /* ---------- Paywall sheet ---------- */
+  .sheet-overlay{
+    position:fixed; inset:0; background:rgba(5,7,14,0.6); backdrop-filter:blur(2px);
+    display:flex; align-items:flex-end; justify-content:center; z-index:100;
+    opacity:0; pointer-events:none; transition:opacity .2s ease;
+  }
+  .sheet-overlay.open{opacity:1; pointer-events:auto;}
+  .sheet{
+    width:100%; max-width:480px; background:var(--surface);
+    border:1px solid var(--border); border-bottom:none;
+    border-radius:26px 26px 0 0; padding:14px 24px calc(28px + env(safe-area-inset-bottom));
+    transform:translateY(16px); transition:transform .25s ease;
+    display:flex; flex-direction:column; gap:14px;
+  }
+  .sheet-overlay.open .sheet{transform:translateY(0);}
+  .sheet-handle{width:36px; height:4px; border-radius:2px; background:var(--border); margin:0 auto;}
+  .sheet h3{font-size:24px; font-style:italic; font-weight:500;}
+  .sheet-reason{font-size:13.5px; color:var(--text-dim); line-height:1.5;}
+  .feature-list li{
+    display:flex; align-items:flex-start; gap:10px; font-size:13.5px; color:var(--text);
+    padding:8px 0; border-top:1px solid var(--border);
+  }
+  .feature-list li:first-child{border-top:none;}
+  .feature-list li .tick{color:var(--accent); font-family:var(--font-mono); flex:0 0 auto;}
+  .btn-primary{
+    background:var(--accent); color:var(--accent-ink); border:none; border-radius:14px;
+    padding:15px; font-size:15px; font-weight:700; cursor:pointer;
+  }
+  .btn-secondary{
+    background:var(--surface-2); color:var(--text); border:1px solid var(--border); border-radius:14px;
+    padding:15px; font-size:14px; font-weight:600; cursor:pointer;
+  }
+  .sheet-note{font-size:11px; color:var(--text-faint); text-align:center; line-height:1.5;}
+  .btn-text{background:none; border:none; color:var(--text-dim); font-size:13px; cursor:pointer; padding:6px;}
+
+  @media (prefers-reduced-motion: reduce){
+    .tile.active .eq span{animation:none; height:60%; opacity:0.8;}
+    *{transition-duration:0.01ms !important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+
+  <header class="hero">
+    <canvas class="stars-bg" id="stars"></canvas>
+    <div class="hero-inner">
+      <h1 class="wordmark">Noct<span class="a">a</span></h1>
+      <p class="tagline">Uyku ve odaklanma sesleri</p>
+      <div class="plan-pill" id="planPill"><span class="dot"></span><span id="planPillText">ÜCRETSİZ SÜRÜM</span></div>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <section>
+      <div class="section-head">
+        <h2>Sesler</h2>
+        <span class="hint" id="mixHint">Ücretsizde tek seferde 1 ses</span>
+      </div>
+      <div class="sound-grid" id="soundGrid"></div>
+    </section>
+
+    <section>
+      <div class="section-head"><h2>Uyku zamanlayıcı</h2></div>
+      <div class="timer-card">
+        <div class="timer-ring-wrap">
+          <canvas id="timerRing" width="112" height="112"></canvas>
+          <div class="timer-readout" id="timerReadout">Kapalı</div>
+        </div>
+        <div class="timer-chips" id="timerChips"></div>
+      </div>
+    </section>
+
+    <section>
+      <div class="section-head">
+        <h2>Karışımlarım</h2>
+        <button class="save-preset-btn" id="savePresetBtn">+ Kaydet</button>
+      </div>
+      <div class="save-row" id="saveRow">
+        <input type="text" id="presetNameInput" placeholder="Karışım adı (örn. Yağmurlu Gece)" maxlength="28">
+        <button id="confirmSaveBtn">Kaydet</button>
+      </div>
+      <div class="presets-row" id="presetsRow"></div>
+    </section>
+
+    <footer class="foot">
+      <p>Nocta, tamamen tarayıcıda üretilen sentetik ses kullanır — dış kayıt/telif içermez.<br>
+      <button id="resetBtn">Verileri sıfırla</button> · prototip v0.1</p>
+    </footer>
+
+  </main>
+
+  <div class="bottom-dock">
+    <div class="ad-banner" id="adBanner">
+      <span class="ad-label">REKLAM · YER TUTUCU</span>
+      <p>Gerçek reklam ağı (AdMob vb.), mağaza yayınıyla birlikte bağlanacak.</p>
+    </div>
+    <nav class="player-bar">
+      <button class="master-toggle" id="masterToggle" aria-label="Tümünü durdur/oynat">
+        <svg id="masterIcon" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+      </button>
+      <div class="player-info">
+        <span class="status" id="playerStatus">Sessiz</span>
+        <span class="sub" id="playerSub">bir ses seç</span>
+      </div>
+      <button class="upgrade-chip" id="upgradeChip">PRO</button>
+    </nav>
+  </div>
+
+  <div class="sheet-overlay" id="paywallOverlay">
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="paywallTitle">
+      <div class="sheet-handle"></div>
+      <h3 id="paywallTitle">Nocta PRO</h3>
+      <p class="sheet-reason" id="paywallReason">Tüm sesleri açar ve aynı anda karıştırmana izin verir.</p>
+      <ul class="feature-list" id="paywallFeatures">
+        <li><span class="tick">✓</span><span>8 sesin tamamı: pembe &amp; kahverengi gürültü, rüzgar, vantilatör…</span></li>
+        <li><span class="tick">✓</span><span>Aynı anda sınırsız ses karıştırma</span></li>
+        <li><span class="tick">✓</span><span>Sınırsız kayıtlı karışım</span></li>
+        <li><span class="tick">✓</span><span>Reklamsız deneyim</span></li>
+      </ul>
+      <button class="btn-primary" id="unlockBtn">PRO'yu Dene (Demo)</button>
+      <p class="sheet-note" id="sheetNote">Bu bir demo kilididir, ödeme alınmaz. Gerçek satın alma, mağaza hesapları kurulduğunda eklenecek.</p>
+      <button class="btn-text" id="closePaywall">Kapat</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------------- Icons ----------------
+  var ICONS = {
+    white: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="3" cy="4" r="1.1"/><circle cx="8" cy="3" r="0.8"/><circle cx="13" cy="5" r="1.3"/><circle cx="19" cy="3" r="0.9"/><circle cx="5" cy="9" r="0.9"/><circle cx="11" cy="10" r="1.2"/><circle cx="17" cy="8" r="1"/><circle cx="21" cy="11" r="0.8"/><circle cx="3" cy="14" r="1"/><circle cx="9" cy="15" r="1.3"/><circle cx="15" cy="14" r="0.9"/><circle cx="20" cy="16" r="1.1"/><circle cx="6" cy="20" r="0.9"/><circle cx="13" cy="20" r="1.2"/><circle cx="18" cy="20" r="0.8"/></svg>',
+    pink: '<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="4" cy="6" r="2"/><circle cx="10" cy="5" r="1.5"/><circle cx="16" cy="6" r="1.1"/><circle cx="21" cy="8" r="0.7"/><circle cx="5" cy="13" r="1.8"/><circle cx="11" cy="13" r="1.3"/><circle cx="17" cy="14" r="0.9"/><circle cx="4" cy="20" r="1.6"/><circle cx="10" cy="20" r="1.1"/><circle cx="15" cy="20" r="0.8"/></svg>',
+    brown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M1,13 Q6,6 12,13 T23,13"/></svg>',
+    rain: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><line x1="5" y1="4" x2="3" y2="9"/><line x1="10" y1="3" x2="8" y2="9"/><line x1="15" y1="4" x2="13" y2="10"/><line x1="20" y1="3" x2="18" y2="9"/><line x1="7" y1="13" x2="5" y2="19"/><line x1="12" y1="12" x2="10" y2="19"/><line x1="17" y1="13" x2="15" y2="19"/></svg>',
+    waves: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1,6 Q4,3.5 7,6 T13,6 T19,6 T24,6"/><path d="M1,13 Q4,10.5 7,13 T13,13 T19,13 T24,13"/><path d="M1,20 Q4,17.5 7,20 T13,20 T19,20 T24,20"/></svg>',
+    wind: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2,7 h13 a2.5,2.5 0 1 0 -2.5,-2.5"/><path d="M2,13 h17 a2.5,2.5 0 1 1 -2.5,2.5"/><path d="M2,19 h9"/></svg>',
+    fan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><path d="M12,12 C12,7 9,4 6,4.5 C6,8 8.5,10.5 12,12z" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12,12 C17,12 20,15 19.5,18 C16,18 13.5,15.5 12,12z" fill="currentColor" stroke="none" opacity="0.85"/><path d="M12,12 C8,15 7,19 9.5,21 C12.5,19 13,15.5 12,12z" fill="currentColor" stroke="none" opacity="0.85"/><circle cx="12" cy="12" r="9.5" stroke-width="1.2" opacity="0.35"/></svg>',
+    flame: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12,2 C9,7 6,10 6,14.5 C6,18.6 8.7,22 12,22 C15.3,22 18,18.6 18,14.5 C18,12.5 17,11 16,10 C16.3,12 15.3,13 14,13 C15,10 13.5,6 12,2z"/></svg>'
+  };
+
+  // ---------------- Sound definitions ----------------
+  var SOUNDS = [
+    {id:'white', name:'Beyaz Gürültü', icon:'white', premium:false},
+    {id:'rain',  name:'Yağmur',        icon:'rain',  premium:false},
+    {id:'waves', name:'Okyanus Dalgası', icon:'waves', premium:false},
+    {id:'pink',  name:'Pembe Gürültü', icon:'pink',  premium:true},
+    {id:'brown', name:'Kahverengi Gürültü', icon:'brown', premium:true},
+    {id:'wind',  name:'Rüzgar',        icon:'wind',  premium:true},
+    {id:'fan',   name:'Vantilatör Uğultusu', icon:'fan', premium:true},
+    {id:'fire',  name:'Şömine', icon:'flame', premium:true, comingSoon:true}
+  ];
+  var TIMER_OPTIONS = [15,30,45,60,90,null];
+
+  // ---------------- State ----------------
+  var STORAGE_KEY = 'nocta_state_v1';
+  var state = loadState();
+  function defaultState(){
+    return { isPremium:false, volumes:{}, presets:[], timerMinutes:null };
+  }
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      var d = defaultState();
+      return Object.assign(d, parsed);
+    }catch(e){ return defaultState(); }
+  }
+  var saveTimeout = null;
+  function saveState(){
+    clearTimeout(saveTimeout);
+    saveTimeout = setTimeout(function(){
+      try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }catch(e){}
+    }, 150);
+  }
+
+  // ---------------- Audio engine ----------------
+  var audioCtx = null, masterGain = null;
+  var noiseCache = {};
+  var activeSounds = {};
+  var masterSuspended = false;
+
+  function ensureCtx(){
+    if(!audioCtx){
+      var AC = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AC();
+      masterGain = audioCtx.createGain();
+      masterGain.gain.value = 1;
+      masterGain.connect(audioCtx.destination);
+    }
+    if(audioCtx.state === 'suspended' && !masterSuspended){ audioCtx.resume(); }
+    return audioCtx;
+  }
+
+  function getNoiseBuffer(type){
+    if(noiseCache[type]) return noiseCache[type];
+    var ctx = ensureCtx();
+    var seconds = 8;
+    var rate = ctx.sampleRate;
+    var len = Math.floor(seconds*rate);
+    var buffer = ctx.createBuffer(1, len, rate);
+    var data = buffer.getChannelData(0);
+    if(type==='white'){
+      for(var i=0;i<len;i++) data[i] = Math.random()*2-1;
+    } else if(type==='pink'){
+      var b0=0,b1=0,b2=0,b3=0,b4=0,b5=0,b6=0;
+      for(var i2=0;i2<len;i2++){
+        var white = Math.random()*2-1;
+        b0 = 0.99886*b0 + white*0.0555179;
+        b1 = 0.99332*b1 + white*0.0750759;
+        b2 = 0.96900*b2 + white*0.1538520;
+        b3 = 0.86650*b3 + white*0.3104856;
+        b4 = 0.55000*b4 + white*0.5329522;
+        b5 = -0.7616*b5 - white*0.0168980;
+        var pink = b0+b1+b2+b3+b4+b5+b6+white*0.5362;
+        b6 = white*0.115926;
+        data[i2] = pink*0.11;
+      }
+    } else if(type==='brown'){
+      var last=0;
+      for(var i3=0;i3<len;i3++){
+        var w3 = Math.random()*2-1;
+        last = (last + 0.02*w3)/1.02;
+        data[i3] = last*3.5;
+      }
+    }
+    var fade = Math.min(Math.floor(rate*0.05), Math.floor(len/4));
+    for(var f=0; f<fade; f++){
+      var t = f/fade;
+      var a = data[f];
+      var b = data[len-fade+f];
+      var blended = a*t + b*(1-t);
+      data[f] = blended;
+      data[len-fade+f] = blended;
+    }
+    noiseCache[type] = buffer;
+    return buffer;
+  }
+
+  function makeLfo(ctx, freq, depth, target){
+    var osc = ctx.createOscillator();
+    osc.frequency.value = freq;
+    var g = ctx.createGain();
+    g.gain.value = depth;
+    osc.connect(g);
+    g.connect(target);
+    osc.start();
+    return [osc, g];
+  }
+
+  function buildSound(id){
+    var ctx = ensureCtx();
+    var out = ctx.createGain();
+    out.gain.value = 0;
+    out.connect(masterGain);
+    var nodes = [];
+
+    function noiseSource(type){
+      var src = ctx.createBufferSource();
+      src.buffer = getNoiseBuffer(type);
+      src.loop = true;
+      nodes.push(src);
+      return src;
+    }
+
+    if(id==='white'){
+      var s = noiseSource('white'); s.connect(out); s.start();
+    } else if(id==='pink'){
+      var s2 = noiseSource('pink'); s2.connect(out); s2.start();
+    } else if(id==='brown'){
+      var s3 = noiseSource('brown'); s3.connect(out); s3.start();
+    } else if(id==='rain'){
+      var s4 = noiseSource('white');
+      var hp = ctx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=900;
+      var lp = ctx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=5200;
+      s4.connect(hp); hp.connect(lp); lp.connect(out);
+      nodes.push(hp,lp);
+      nodes = nodes.concat(makeLfo(ctx, 0.07, 650, lp.frequency));
+      s4.start();
+    } else if(id==='wind'){
+      var s5 = noiseSource('pink');
+      var lp2 = ctx.createBiquadFilter(); lp2.type='lowpass'; lp2.frequency.value=480;
+      s5.connect(lp2); lp2.connect(out);
+      nodes.push(lp2);
+      nodes = nodes.concat(makeLfo(ctx, 0.05, 250, lp2.frequency));
+      s5.start();
+    } else if(id==='waves'){
+      var s6 = noiseSource('pink');
+      var lp3 = ctx.createBiquadFilter(); lp3.type='lowpass'; lp3.frequency.value=420;
+      var swell = ctx.createGain(); swell.gain.value=0.62;
+      s6.connect(lp3); lp3.connect(swell); swell.connect(out);
+      nodes.push(lp3, swell);
+      nodes = nodes.concat(makeLfo(ctx, 0.09, 0.34, swell.gain));
+      s6.start();
+    } else if(id==='fan'){
+      var s7 = noiseSource('brown');
+      var bp = ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=170; bp.Q.value=1.1;
+      s7.connect(bp); bp.connect(out);
+      nodes.push(bp);
+      s7.start();
+    }
+
+    var targetVol = state.volumes[id] != null ? state.volumes[id] : 0.7;
+    out.gain.setTargetAtTime(targetVol, ctx.currentTime, 0.4);
+
+    return {
+      out: out, nodes: nodes,
+      stop: function(){
+        var now = ctx.currentTime;
+        try{
+          out.gain.cancelScheduledValues(now);
+          out.gain.setTargetAtTime(0, now, 0.25);
+        }catch(e){}
+        setTimeout(function(){
+          nodes.forEach(function(n){ try{ n.stop && n.stop(); }catch(e){} try{ n.disconnect(); }catch(e){} });
+          try{ out.disconnect(); }catch(e){}
+        }, 650);
+      }
+    };
+  }
+
+  function startSound(id){
+    ensureCtx();
+    if(masterSuspended){ audioCtx.resume(); masterSuspended=false; }
+    activeSounds[id] = buildSound(id);
+  }
+  function stopSound(id){
+    var s = activeSounds[id];
+    if(s){ s.stop(); delete activeSounds[id]; }
+  }
+  function activeCount(){ return Object.keys(activeSounds).length; }
+
+  // ---------------- DOM refs ----------------
+  var soundGrid = document.getElementById('soundGrid');
+  var mixHint = document.getElementById('mixHint');
+  var playerStatus = document.getElementById('playerStatus');
+  var playerSub = document.getElementById('playerSub');
+  var masterToggleBtn = document.getElementById('masterToggle');
+  var masterIcon = document.getElementById('masterIcon');
+  var adBanner = document.getElementById('adBanner');
+  var upgradeChip = document.getElementById('upgradeChip');
+  var planPillText = document.getElementById('planPillText');
+  var timerChipsEl = document.getElementById('timerChips');
+  var timerReadout = document.getElementById('timerReadout');
+  var presetsRow = document.getElementById('presetsRow');
+  var paywallOverlay = document.getElementById('paywallOverlay');
+  var paywallReason = document.getElementById('paywallReason');
+  var unlockBtn = document.getElementById('unlockBtn');
+  var sheetNote = document.getElementById('sheetNote');
+  var paywallTitle = document.getElementById('paywallTitle');
+
+  // ---------------- Build tiles ----------------
+  var tileEls = {};
+  SOUNDS.forEach(function(sound){
+    var tile = document.createElement('div');
+    tile.className = 'tile' + (sound.comingSoon ? ' disabled' : '');
+    tile.setAttribute('role','button');
+    tile.setAttribute('tabindex', sound.comingSoon ? '-1' : '0');
+
+    var vol = state.volumes[sound.id] != null ? state.volumes[sound.id] : 0.7;
+
+    tile.innerHTML =
+      '<div class="tile-top">' +
+        '<div class="tile-icon">'+ ICONS[sound.icon] +'</div>' +
+        (sound.comingSoon ? '<span class="tile-badge">YAKINDA</span>' : (sound.premium ? '<span class="tile-badge pro">PRO</span>' : '')) +
+      '</div>' +
+      '<div class="tile-name">'+ sound.name +'</div>' +
+      '<div class="eq"><span></span><span></span><span></span><span></span></div>' +
+      '<input type="range" class="tile-vol" min="0" max="1" step="0.01" value="'+vol+'" '+(sound.comingSoon?'disabled':'')+'>';
+
+    if(!sound.comingSoon){
+      tile.addEventListener('click', function(e){
+        if(e.target && e.target.tagName === 'INPUT') return;
+        onTileTap(sound);
+      });
+      tile.addEventListener('keydown', function(e){
+        if(e.key==='Enter' || e.key===' '){ e.preventDefault(); onTileTap(sound); }
+      });
+      var range = tile.querySelector('.tile-vol');
+      range.addEventListener('input', function(e){
+        var val = parseFloat(e.target.value);
+        state.volumes[sound.id] = val;
+        var s = activeSounds[sound.id];
+        if(s){ s.out.gain.setTargetAtTime(val, audioCtx.currentTime, 0.05); }
+        saveState();
+      });
+    }
+
+    soundGrid.appendChild(tile);
+    tileEls[sound.id] = tile;
+  });
+
+  function onTileTap(sound){
+    var isActive = !!activeSounds[sound.id];
+    if(isActive){ stopSound(sound.id); render(); return; }
+    if(sound.premium && !state.isPremium){ openPaywall('sound', sound.name); return; }
+    if(activeCount()>=1 && !state.isPremium){ openPaywall('mix'); return; }
+    startSound(sound.id);
+    render();
+  }
+
+  // ---------------- Timer ----------------
+  var timerInterval = null;
+  TIMER_OPTIONS.forEach(function(mins){
+    var chip = document.createElement('button');
+    chip.className = 'chip';
+    chip.textContent = mins===null ? 'Kapalı' : mins+' dk';
+    chip.addEventListener('click', function(){ setTimer(mins); });
+    timerChipsEl.appendChild(chip);
+    chip._mins = mins;
+  });
+
+  function setTimer(minutes){
+    clearInterval(timerInterval);
+    state.timerMinutes = minutes;
+    if(minutes==null){
+      state.timerEndAt = null;
+      saveState();
+      renderTimer();
+      return;
+    }
+    state.timerEndAt = Date.now() + minutes*60000;
+    saveState();
+    timerInterval = setInterval(tickTimer, 500);
+    tickTimer();
+  }
+  function tickTimer(){
+    if(!state.timerEndAt){ renderTimer(); return; }
+    var remain = state.timerEndAt - Date.now();
+    if(remain<=0){
+      clearInterval(timerInterval);
+      Object.keys(activeSounds).forEach(function(id){ stopSound(id); });
+      state.timerEndAt = null;
+      state.timerMinutes = null;
+      saveState();
+      render();
+      return;
+    }
+    renderTimer(remain);
+  }
+
+  var ringCanvas = document.getElementById('timerRing');
+  var ringCtx = ringCanvas.getContext('2d');
+  function renderTimer(remainMs){
+    var chips = timerChipsEl.querySelectorAll('.chip');
+    chips.forEach(function(c){ c.classList.toggle('selected', c._mins === state.timerMinutes); });
+
+    var dpr = window.devicePixelRatio || 1;
+    if(ringCanvas.width !== 112*dpr){
+      ringCanvas.width = 112*dpr; ringCanvas.height = 112*dpr;
+    }
+    var w = ringCanvas.width, h = ringCanvas.height, cx=w/2, cy=h/2, r=w/2-8*dpr;
+    ringCtx.clearRect(0,0,w,h);
+    ringCtx.beginPath(); ringCtx.arc(cx,cy,r,0,Math.PI*2);
+    ringCtx.strokeStyle = 'rgba(237,239,247,0.09)'; ringCtx.lineWidth = 6*dpr; ringCtx.stroke();
+
+    if(state.timerEndAt && remainMs!=null && state.timerMinutes){
+      var total = state.timerMinutes*60000;
+      var progress = Math.max(0, Math.min(1, remainMs/total));
+      ringCtx.beginPath();
+      ringCtx.arc(cx,cy,r, -Math.PI/2, -Math.PI/2 + Math.PI*2*progress);
+      ringCtx.strokeStyle = '#E9B368'; ringCtx.lineCap='round'; ringCtx.lineWidth=6*dpr; ringCtx.stroke();
+      var mm = Math.floor(remainMs/60000);
+      var ss = Math.floor((remainMs%60000)/1000);
+      timerReadout.textContent = mm + ':' + (ss<10?'0':'')+ss;
+    } else {
+      timerReadout.textContent = 'Kapalı';
+    }
+  }
+
+  // ---------------- Presets ----------------
+  var savePresetBtn = document.getElementById('savePresetBtn');
+  var saveRow = document.getElementById('saveRow');
+  var presetNameInput = document.getElementById('presetNameInput');
+  var confirmSaveBtn = document.getElementById('confirmSaveBtn');
+
+  savePresetBtn.addEventListener('click', function(){
+    if(activeCount()===0) return;
+    if(!state.isPremium && state.presets.length>=1){ openPaywall('preset'); return; }
+    saveRow.classList.toggle('open');
+    if(saveRow.classList.contains('open')) presetNameInput.focus();
+  });
+  confirmSaveBtn.addEventListener('click', function(){
+    savePreset(presetNameInput.value.trim());
+    presetNameInput.value='';
+    saveRow.classList.remove('open');
+  });
+  presetNameInput.addEventListener('keydown', function(e){
+    if(e.key==='Enter'){ confirmSaveBtn.click(); }
+  });
+
+  function currentMix(){
+    var mix = {};
+    Object.keys(activeSounds).forEach(function(id){
+      mix[id] = state.volumes[id] != null ? state.volumes[id] : 0.7;
+    });
+    return mix;
+  }
+  function savePreset(name){
+    var mix = currentMix();
+    if(Object.keys(mix).length===0) return;
+    state.presets.push({ id:'p'+Date.now(), name: name || ('Karışım '+(state.presets.length+1)), mix: mix });
+    saveState();
+    renderPresets();
+  }
+  function loadPreset(preset){
+    Object.keys(activeSounds).forEach(function(id){ stopSound(id); });
+    Object.keys(preset.mix).forEach(function(id){
+      var sound = SOUNDS.filter(function(s){ return s.id===id; })[0];
+      if(sound && sound.premium && !state.isPremium) return;
+      state.volumes[id] = preset.mix[id];
+      startSound(id);
+    });
+    render();
+  }
+  function deletePreset(id){
+    state.presets = state.presets.filter(function(p){ return p.id!==id; });
+    saveState();
+    renderPresets();
+  }
+  function renderPresets(){
+    presetsRow.innerHTML = '';
+    if(state.presets.length===0){
+      var empty = document.createElement('div');
+      empty.className='preset-empty';
+      empty.textContent='Henüz karışım kaydetmedin. Ses(ler) seç, "+ Kaydet" ile sakla.';
+      presetsRow.appendChild(empty);
+    }
+    state.presets.forEach(function(p){
+      var chip = document.createElement('div');
+      chip.className='preset-chip';
+      var label = document.createElement('span');
+      label.textContent = p.name;
+      chip.appendChild(label);
+      var del = document.createElement('span');
+      del.className='del'; del.textContent='×';
+      del.addEventListener('click', function(e){ e.stopPropagation(); deletePreset(p.id); });
+      chip.appendChild(del);
+      chip.addEventListener('click', function(){ loadPreset(p); });
+      presetsRow.appendChild(chip);
+    });
+    if(!state.isPremium && state.presets.length>=1){
+      var locked = document.createElement('div');
+      locked.className='preset-locked';
+      locked.textContent='🔒 +Sınırsız (PRO)';
+      locked.addEventListener('click', function(){ openPaywall('preset'); });
+      presetsRow.appendChild(locked);
+    }
+  }
+
+  // ---------------- Paywall ----------------
+  function openPaywall(reason, extra){
+    if(state.isPremium){
+      paywallTitle.textContent = 'Nocta PRO';
+      paywallReason.textContent = 'PRO zaten aktif (demo modu).';
+      document.getElementById('paywallFeatures').style.display='none';
+      unlockBtn.textContent = "Free'ye Dön (Demo)";
+      sheetNote.textContent = 'İstersen test için ücretsiz sürüme geri dönebilirsin.';
+    } else {
+      paywallTitle.textContent = 'Nocta PRO';
+      document.getElementById('paywallFeatures').style.display='';
+      unlockBtn.textContent = "PRO'yu Dene (Demo)";
+      sheetNote.textContent = 'Bu bir demo kilididir, ödeme alınmaz. Gerçek satın alma, mağaza hesapları kurulduğunda eklenecek.';
+      if(reason==='sound') paywallReason.textContent = (extra||'Bu ses') + ' PRO sürümde açılıyor.';
+      else if(reason==='mix') paywallReason.textContent = 'Aynı anda birden fazla ses karıştırmak PRO özelliğidir.';
+      else if(reason==='preset') paywallReason.textContent = 'Ücretsizde 1 karışım saklayabilirsin — sınırsız kayıt PRO ile açılır.';
+      else paywallReason.textContent = 'Tüm sesleri açar ve aynı anda karıştırmana izin verir.';
+    }
+    paywallOverlay.classList.add('open');
+  }
+  function closePaywall(){ paywallOverlay.classList.remove('open'); }
+  document.getElementById('closePaywall').addEventListener('click', closePaywall);
+  paywallOverlay.addEventListener('click', function(e){ if(e.target===paywallOverlay) closePaywall(); });
+  unlockBtn.addEventListener('click', function(){
+    state.isPremium = !state.isPremium;
+    saveState();
+    closePaywall();
+    render();
+  });
+  upgradeChip.addEventListener('click', function(){ openPaywall(); });
+
+  // ---------------- Master toggle ----------------
+  masterToggleBtn.addEventListener('click', function(){
+    if(activeCount()===0) return;
+    ensureCtx();
+    if(masterSuspended){ audioCtx.resume(); masterSuspended=false; }
+    else { audioCtx.suspend(); masterSuspended=true; }
+    render();
+  });
+
+  // ---------------- Reset ----------------
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    Object.keys(activeSounds).forEach(function(id){ stopSound(id); });
+    try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    state = defaultState();
+    setTimer(null);
+    render();
+  });
+
+  // ---------------- Render ----------------
+  function render(){
+    SOUNDS.forEach(function(sound){
+      var tile = tileEls[sound.id];
+      var isActive = !!activeSounds[sound.id];
+      tile.classList.toggle('active', isActive);
+      tile.classList.toggle('locked', !!sound.premium && !state.isPremium);
+    });
+
+    var n = activeCount();
+    if(n===0){
+      playerStatus.textContent = 'Sessiz';
+      playerSub.textContent = 'bir ses seç';
+      masterToggleBtn.disabled = true;
+    } else {
+      masterToggleBtn.disabled = false;
+      var names = Object.keys(activeSounds).map(function(id){
+        return SOUNDS.filter(function(s){return s.id===id;})[0].name;
+      });
+      playerStatus.textContent = names.join(' + ');
+      playerSub.textContent = masterSuspended ? 'duraklatıldı' : (n+' ses çalıyor');
+    }
+    masterIcon.innerHTML = masterSuspended
+      ? '<path d="M8 5v14l11-7z"/>'
+      : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
+
+    mixHint.textContent = state.isPremium ? 'PRO: sınırsız karıştırma' : 'Ücretsizde tek seferde 1 ses';
+    adBanner.classList.toggle('hidden', state.isPremium);
+    upgradeChip.textContent = state.isPremium ? 'PRO ✓' : 'PRO';
+    upgradeChip.classList.toggle('is-pro', state.isPremium);
+    planPillText.textContent = state.isPremium ? 'PRO (DEMO)' : 'ÜCRETSİZ SÜRÜM';
+
+    renderTimer(state.timerEndAt ? state.timerEndAt-Date.now() : null);
+    renderPresets();
+  }
+
+  // ---------------- Stars background ----------------
+  function initStars(){
+    var canvas = document.getElementById('stars');
+    var ctx = canvas.getContext('2d');
+    var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    function resize(){
+      var rect = canvas.getBoundingClientRect();
+      var dpr = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, rect.width*dpr);
+      canvas.height = Math.max(1, rect.height*dpr);
+    }
+    resize();
+    window.addEventListener('resize', resize);
+    var stars = [];
+    for(var i=0;i<55;i++){
+      stars.push({ x:Math.random(), y:Math.random(), r:Math.random()*1.3+0.3, phase:Math.random()*Math.PI*2, speed:0.5+Math.random()*0.7 });
+    }
+    function frame(t){
+      var w=canvas.width, h=canvas.height;
+      ctx.clearRect(0,0,w,h);
+      stars.forEach(function(s){
+        var tw = reduced ? 0.6 : (0.5+0.5*Math.sin(t*0.0006*s.speed + s.phase));
+        ctx.beginPath();
+        ctx.arc(s.x*w, s.y*h, s.r*(window.devicePixelRatio||1), 0, Math.PI*2);
+        ctx.fillStyle = 'rgba(237,239,247,'+(0.12+0.55*tw).toFixed(3)+')';
+        ctx.fill();
+      });
+      if(!reduced) requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---------------- Init ----------------
+  initStars();
+  setTimer(null);
+  render();
+
+  if('serviceWorker' in navigator){
+    window.addEventListener('load', function(){
+      navigator.serviceWorker.register('sw.js').catch(function(){});
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
