@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Sentezlenmiş beyaz/pembe/kahverengi gürültü ve doğa sesleriyle uyku ve odaklanma karıştırıcısı.">
 <meta name="theme-color" content="#0A0E1B">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-8308746492995431" crossorigin="anonymous"></script>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -98,6 +99,13 @@
     color:var(--text-dim);
   }
   .plan-pill .dot{width:6px; height:6px; border-radius:50%; background:var(--accent);}
+  .lang-toggle{
+    margin-top:12px; display:inline-flex;
+    background:none; border:1px solid var(--border); border-radius:999px;
+    padding:5px 12px; font-family:var(--font-mono); font-size:10.5px; letter-spacing:0.8px;
+    color:var(--text-dim); cursor:pointer;
+  }
+  .lang-toggle:hover{border-color:var(--accent-dim); color:var(--text);}
 
   /* ---------- Layout ---------- */
   .content{padding:28px 20px 8px; display:flex; flex-direction:column; gap:34px;}
@@ -316,8 +324,9 @@
     <canvas class="stars-bg" id="stars"></canvas>
     <div class="hero-inner">
       <h1 class="wordmark">Noct<span class="a">a</span></h1>
-      <p class="tagline">Uyku ve odaklanma sesleri</p>
+      <p class="tagline" id="tagline">Uyku ve odaklanma sesleri</p>
       <div class="plan-pill" id="planPill"><span class="dot"></span><span id="planPillText">ÜCRETSİZ SÜRÜM</span></div>
+      <button class="lang-toggle" id="langToggle" type="button">EN</button>
     </div>
   </header>
 
@@ -325,14 +334,14 @@
 
     <section>
       <div class="section-head">
-        <h2>Sesler</h2>
+        <h2 id="soundsHeading">Sesler</h2>
         <span class="hint" id="mixHint">Ücretsizde tek seferde 1 ses</span>
       </div>
       <div class="sound-grid" id="soundGrid"></div>
     </section>
 
     <section>
-      <div class="section-head"><h2>Uyku zamanlayıcı</h2></div>
+      <div class="section-head"><h2 id="timerHeading">Uyku zamanlayıcı</h2></div>
       <div class="timer-card">
         <div class="timer-ring-wrap">
           <canvas id="timerRing" width="112" height="112"></canvas>
@@ -344,7 +353,7 @@
 
     <section>
       <div class="section-head">
-        <h2>Karışımlarım</h2>
+        <h2 id="mixesHeading">Karışımlarım</h2>
         <button class="save-preset-btn" id="savePresetBtn">+ Kaydet</button>
       </div>
       <div class="save-row" id="saveRow">
@@ -355,16 +364,16 @@
     </section>
 
     <footer class="foot">
-      <p>Nocta, tamamen tarayıcıda üretilen sentetik ses kullanır — dış kayıt/telif içermez.<br>
-      <button id="resetBtn">Verileri sıfırla</button> · prototip v0.1</p>
+      <p><span id="footDesc">Nocta, tamamen tarayıcıda üretilen sentetik ses kullanır — dış kayıt/telif içermez.</span><br>
+      <button id="resetBtn">Verileri sıfırla</button> · <span id="footVersion">prototip v0.1</span></p>
     </footer>
 
   </main>
 
   <div class="bottom-dock">
     <div class="ad-banner" id="adBanner">
-      <span class="ad-label">REKLAM · YER TUTUCU</span>
-      <p>Gerçek reklam ağı (AdMob vb.), mağaza yayınıyla birlikte bağlanacak.</p>
+      <span class="ad-label" id="adLabel">REKLAM · YER TUTUCU</span>
+      <p id="adText">Gerçek reklam ağı (AdMob vb.), mağaza yayınıyla birlikte bağlanacak.</p>
     </div>
     <nav class="player-bar">
       <button class="master-toggle" id="masterToggle" aria-label="Tümünü durdur/oynat">
@@ -384,10 +393,10 @@
       <h3 id="paywallTitle">Nocta PRO</h3>
       <p class="sheet-reason" id="paywallReason">Tüm sesleri açar ve aynı anda karıştırmana izin verir.</p>
       <ul class="feature-list" id="paywallFeatures">
-        <li><span class="tick">✓</span><span>8 sesin tamamı: pembe &amp; kahverengi gürültü, rüzgar, vantilatör…</span></li>
-        <li><span class="tick">✓</span><span>Aynı anda sınırsız ses karıştırma</span></li>
-        <li><span class="tick">✓</span><span>Sınırsız kayıtlı karışım</span></li>
-        <li><span class="tick">✓</span><span>Reklamsız deneyim</span></li>
+        <li><span class="tick">✓</span><span id="pwFeat1">8 sesin tamamı: pembe &amp; kahverengi gürültü, rüzgar, vantilatör…</span></li>
+        <li><span class="tick">✓</span><span id="pwFeat2">Aynı anda sınırsız ses karıştırma</span></li>
+        <li><span class="tick">✓</span><span id="pwFeat3">Sınırsız kayıtlı karışım</span></li>
+        <li><span class="tick">✓</span><span id="pwFeat4">Reklamsız deneyim</span></li>
       </ul>
       <button class="btn-primary" id="unlockBtn">PRO'yu Dene (Demo)</button>
       <p class="sheet-note" id="sheetNote">Bu bir demo kilididir, ödeme alınmaz. Gerçek satın alma, mağaza hesapları kurulduğunda eklenecek.</p>
@@ -400,6 +409,126 @@
 <script>
 (function(){
   "use strict";
+
+  // ---------------- i18n ----------------
+  var STRINGS = {
+    tr: {
+      tagline: 'Uyku ve odaklanma sesleri',
+      soundsHeading: 'Sesler',
+      timerHeading: 'Uyku zamanlayıcı',
+      mixesHeading: 'Karışımlarım',
+      savePresetBtn: '+ Kaydet',
+      presetNamePlaceholder: 'Karışım adı (örn. Yağmurlu Gece)',
+      confirmSaveBtn: 'Kaydet',
+      footDesc: 'Nocta, tamamen tarayıcıda üretilen sentetik ses kullanır — dış kayıt/telif içermez.',
+      footVersion: 'prototip v0.1',
+      resetBtn: 'Verileri sıfırla',
+      adLabel: 'REKLAM · YER TUTUCU',
+      adText: 'Gerçek reklam ağı (AdMob vb.), mağaza yayınıyla birlikte bağlanacak.',
+      masterToggleAria: 'Tümünü durdur/oynat',
+      pwFeat1: '8 sesin tamamı: pembe & kahverengi gürültü, rüzgar, vantilatör…',
+      pwFeat2: 'Aynı anda sınırsız ses karıştırma',
+      pwFeat3: 'Sınırsız kayıtlı karışım',
+      pwFeat4: 'Reklamsız deneyim',
+      langToggleLabel: 'EN',
+      planFree: 'ÜCRETSİZ SÜRÜM',
+      planPro: 'PRO (DEMO)',
+      silent: 'Sessiz',
+      pickSound: 'bir ses seç',
+      paused: 'duraklatıldı',
+      playing: function(n){ return n + ' ses çalıyor'; },
+      mixHintFree: 'Ücretsizde tek seferde 1 ses',
+      mixHintPro: 'PRO: sınırsız karıştırma',
+      timerOff: 'Kapalı',
+      timerMinSuffix: ' dk',
+      presetEmpty: 'Henüz karışım kaydetmedin. Ses(ler) seç, "+ Kaydet" ile sakla.',
+      presetLocked: '🔒 +Sınırsız (PRO)',
+      paywallTitle: 'Nocta PRO',
+      paywallAlreadyPro: 'PRO zaten aktif (demo modu).',
+      paywallReasonSound: function(name){ return name + ' PRO sürümde açılıyor.'; },
+      paywallReasonMix: 'Aynı anda birden fazla ses karıştırmak PRO özelliğidir.',
+      paywallReasonPreset: 'Ücretsizde 1 karışım saklayabilirsin — sınırsız kayıt PRO ile açılır.',
+      paywallReasonDefault: 'Tüm sesleri açar ve aynı anda karıştırmana izin verir.',
+      unlockTry: "PRO'yu Dene (Demo)",
+      unlockBack: "Free'ye Dön (Demo)",
+      sheetNoteDemo: 'Bu bir demo kilididir, ödeme alınmaz. Gerçek satın alma, mağaza hesapları kurulduğunda eklenecek.',
+      sheetNoteTest: 'İstersen test için ücretsiz sürüme geri dönebilirsin.',
+      closePaywall: 'Kapat',
+      tileSoon: 'YAKINDA',
+      sound_white: 'Beyaz Gürültü',
+      sound_rain: 'Yağmur',
+      sound_waves: 'Okyanus Dalgası',
+      sound_pink: 'Pembe Gürültü',
+      sound_brown: 'Kahverengi Gürültü',
+      sound_wind: 'Rüzgar',
+      sound_fan: 'Vantilatör Uğultusu',
+      sound_fire: 'Şömine'
+    },
+    en: {
+      tagline: 'Sleep & focus sounds',
+      soundsHeading: 'Sounds',
+      timerHeading: 'Sleep timer',
+      mixesHeading: 'My mixes',
+      savePresetBtn: '+ Save',
+      presetNamePlaceholder: 'Mix name (e.g. Rainy Night)',
+      confirmSaveBtn: 'Save',
+      footDesc: 'Nocta uses fully synthetic sound generated in your browser — no external recordings or licensed audio.',
+      footVersion: 'prototype v0.1',
+      resetBtn: 'Reset data',
+      adLabel: 'AD · PLACEHOLDER',
+      adText: 'A real ad network (AdMob etc.) will connect once the app is published.',
+      masterToggleAria: 'Play/stop all',
+      pwFeat1: 'All 8 sounds: pink & brown noise, wind, fan…',
+      pwFeat2: 'Mix unlimited sounds at once',
+      pwFeat3: 'Unlimited saved mixes',
+      pwFeat4: 'Ad-free experience',
+      langToggleLabel: 'TR',
+      planFree: 'FREE VERSION',
+      planPro: 'PRO (DEMO)',
+      silent: 'Silent',
+      pickSound: 'pick a sound',
+      paused: 'paused',
+      playing: function(n){ return n===1 ? '1 sound playing' : n+' sounds playing'; },
+      mixHintFree: 'Free plan: 1 sound at a time',
+      mixHintPro: 'PRO: unlimited mixing',
+      timerOff: 'Off',
+      timerMinSuffix: ' min',
+      presetEmpty: 'No saved mixes yet. Pick sound(s), then tap "+ Save".',
+      presetLocked: '🔒 +Unlimited (PRO)',
+      paywallTitle: 'Nocta PRO',
+      paywallAlreadyPro: 'PRO is already active (demo mode).',
+      paywallReasonSound: function(name){ return name + ' unlocks in the PRO version.'; },
+      paywallReasonMix: 'Mixing more than one sound at once is a PRO feature.',
+      paywallReasonPreset: 'Free plan stores 1 mix — unlimited saves unlock with PRO.',
+      paywallReasonDefault: 'Unlocks all sounds and lets you mix them together.',
+      unlockTry: 'Try PRO (Demo)',
+      unlockBack: 'Back to Free (Demo)',
+      sheetNoteDemo: 'This is a demo unlock — no payment is taken. Real purchases will be added once store accounts are set up.',
+      sheetNoteTest: 'You can switch back to the free version any time for testing.',
+      closePaywall: 'Close',
+      tileSoon: 'SOON',
+      sound_white: 'White Noise',
+      sound_rain: 'Rain',
+      sound_waves: 'Ocean Waves',
+      sound_pink: 'Pink Noise',
+      sound_brown: 'Brown Noise',
+      sound_wind: 'Wind',
+      sound_fan: 'Fan Hum',
+      sound_fire: 'Fireplace'
+    }
+  };
+  function detectLang(){
+    try{
+      var nav = (navigator.language || navigator.userLanguage || 'tr').toLowerCase();
+      return nav.indexOf('tr') === 0 ? 'tr' : 'en';
+    }catch(e){ return 'tr'; }
+  }
+  function t(key){
+    var dict = STRINGS[state.lang] || STRINGS.tr;
+    var val = dict[key];
+    if(val === undefined) val = STRINGS.tr[key];
+    return val;
+  }
 
   // ---------------- Icons ----------------
   var ICONS = {
@@ -415,14 +544,14 @@
 
   // ---------------- Sound definitions ----------------
   var SOUNDS = [
-    {id:'white', name:'Beyaz Gürültü', icon:'white', premium:false},
-    {id:'rain',  name:'Yağmur',        icon:'rain',  premium:false},
-    {id:'waves', name:'Okyanus Dalgası', icon:'waves', premium:false},
-    {id:'pink',  name:'Pembe Gürültü', icon:'pink',  premium:true},
-    {id:'brown', name:'Kahverengi Gürültü', icon:'brown', premium:true},
-    {id:'wind',  name:'Rüzgar',        icon:'wind',  premium:true},
-    {id:'fan',   name:'Vantilatör Uğultusu', icon:'fan', premium:true},
-    {id:'fire',  name:'Şömine', icon:'flame', premium:true, comingSoon:true}
+    {id:'white', nameKey:'sound_white', icon:'white', premium:false},
+    {id:'rain',  nameKey:'sound_rain',  icon:'rain',  premium:false},
+    {id:'waves', nameKey:'sound_waves', icon:'waves', premium:false},
+    {id:'pink',  nameKey:'sound_pink',  icon:'pink',  premium:true},
+    {id:'brown', nameKey:'sound_brown', icon:'brown', premium:true},
+    {id:'wind',  nameKey:'sound_wind',  icon:'wind',  premium:true},
+    {id:'fan',   nameKey:'sound_fan',   icon:'fan', premium:true},
+    {id:'fire',  nameKey:'sound_fire',  icon:'flame', premium:true, comingSoon:true}
   ];
   var TIMER_OPTIONS = [15,30,45,60,90,null];
 
@@ -430,7 +559,7 @@
   var STORAGE_KEY = 'nocta_state_v1';
   var state = loadState();
   function defaultState(){
-    return { isPremium:false, volumes:{}, presets:[], timerMinutes:null };
+    return { isPremium:false, volumes:{}, presets:[], timerMinutes:null, lang:detectLang() };
   }
   function loadState(){
     try{
@@ -623,9 +752,13 @@
   var unlockBtn = document.getElementById('unlockBtn');
   var sheetNote = document.getElementById('sheetNote');
   var paywallTitle = document.getElementById('paywallTitle');
+  var closePaywallBtn = document.getElementById('closePaywall');
+  var langToggleBtn = document.getElementById('langToggle');
 
   // ---------------- Build tiles ----------------
   var tileEls = {};
+  var tileNameEls = {};
+  var tileSoonBadgeEls = {};
   SOUNDS.forEach(function(sound){
     var tile = document.createElement('div');
     tile.className = 'tile' + (sound.comingSoon ? ' disabled' : '');
@@ -637,9 +770,9 @@
     tile.innerHTML =
       '<div class="tile-top">' +
         '<div class="tile-icon">'+ ICONS[sound.icon] +'</div>' +
-        (sound.comingSoon ? '<span class="tile-badge">YAKINDA</span>' : (sound.premium ? '<span class="tile-badge pro">PRO</span>' : '')) +
+        (sound.comingSoon ? '<span class="tile-badge">'+t('tileSoon')+'</span>' : (sound.premium ? '<span class="tile-badge pro">PRO</span>' : '')) +
       '</div>' +
-      '<div class="tile-name">'+ sound.name +'</div>' +
+      '<div class="tile-name">'+ t(sound.nameKey) +'</div>' +
       '<div class="eq"><span></span><span></span><span></span><span></span></div>' +
       '<input type="range" class="tile-vol" min="0" max="1" step="0.01" value="'+vol+'" '+(sound.comingSoon?'disabled':'')+'>';
 
@@ -663,12 +796,14 @@
 
     soundGrid.appendChild(tile);
     tileEls[sound.id] = tile;
+    tileNameEls[sound.id] = tile.querySelector('.tile-name');
+    if(sound.comingSoon) tileSoonBadgeEls[sound.id] = tile.querySelector('.tile-badge');
   });
 
   function onTileTap(sound){
     var isActive = !!activeSounds[sound.id];
     if(isActive){ stopSound(sound.id); render(); return; }
-    if(sound.premium && !state.isPremium){ openPaywall('sound', sound.name); return; }
+    if(sound.premium && !state.isPremium){ openPaywall('sound', t(sound.nameKey)); return; }
     if(activeCount()>=1 && !state.isPremium){ openPaywall('mix'); return; }
     startSound(sound.id);
     render();
@@ -676,14 +811,20 @@
 
   // ---------------- Timer ----------------
   var timerInterval = null;
+  var timerChipEls = [];
   TIMER_OPTIONS.forEach(function(mins){
     var chip = document.createElement('button');
     chip.className = 'chip';
-    chip.textContent = mins===null ? 'Kapalı' : mins+' dk';
     chip.addEventListener('click', function(){ setTimer(mins); });
     timerChipsEl.appendChild(chip);
     chip._mins = mins;
+    timerChipEls.push(chip);
   });
+  function renderTimerChipLabels(){
+    timerChipEls.forEach(function(chip){
+      chip.textContent = chip._mins===null ? t('timerOff') : chip._mins + t('timerMinSuffix');
+    });
+  }
 
   function setTimer(minutes){
     clearInterval(timerInterval);
@@ -739,7 +880,7 @@
       var ss = Math.floor((remainMs%60000)/1000);
       timerReadout.textContent = mm + ':' + (ss<10?'0':'')+ss;
     } else {
-      timerReadout.textContent = 'Kapalı';
+      timerReadout.textContent = t('timerOff');
     }
   }
 
@@ -798,7 +939,7 @@
     if(state.presets.length===0){
       var empty = document.createElement('div');
       empty.className='preset-empty';
-      empty.textContent='Henüz karışım kaydetmedin. Ses(ler) seç, "+ Kaydet" ile sakla.';
+      empty.textContent=t('presetEmpty');
       presetsRow.appendChild(empty);
     }
     state.presets.forEach(function(p){
@@ -817,7 +958,7 @@
     if(!state.isPremium && state.presets.length>=1){
       var locked = document.createElement('div');
       locked.className='preset-locked';
-      locked.textContent='🔒 +Sınırsız (PRO)';
+      locked.textContent=t('presetLocked');
       locked.addEventListener('click', function(){ openPaywall('preset'); });
       presetsRow.appendChild(locked);
     }
@@ -825,26 +966,25 @@
 
   // ---------------- Paywall ----------------
   function openPaywall(reason, extra){
+    paywallTitle.textContent = t('paywallTitle');
     if(state.isPremium){
-      paywallTitle.textContent = 'Nocta PRO';
-      paywallReason.textContent = 'PRO zaten aktif (demo modu).';
+      paywallReason.textContent = t('paywallAlreadyPro');
       document.getElementById('paywallFeatures').style.display='none';
-      unlockBtn.textContent = "Free'ye Dön (Demo)";
-      sheetNote.textContent = 'İstersen test için ücretsiz sürüme geri dönebilirsin.';
+      unlockBtn.textContent = t('unlockBack');
+      sheetNote.textContent = t('sheetNoteTest');
     } else {
-      paywallTitle.textContent = 'Nocta PRO';
       document.getElementById('paywallFeatures').style.display='';
-      unlockBtn.textContent = "PRO'yu Dene (Demo)";
-      sheetNote.textContent = 'Bu bir demo kilididir, ödeme alınmaz. Gerçek satın alma, mağaza hesapları kurulduğunda eklenecek.';
-      if(reason==='sound') paywallReason.textContent = (extra||'Bu ses') + ' PRO sürümde açılıyor.';
-      else if(reason==='mix') paywallReason.textContent = 'Aynı anda birden fazla ses karıştırmak PRO özelliğidir.';
-      else if(reason==='preset') paywallReason.textContent = 'Ücretsizde 1 karışım saklayabilirsin — sınırsız kayıt PRO ile açılır.';
-      else paywallReason.textContent = 'Tüm sesleri açar ve aynı anda karıştırmana izin verir.';
+      unlockBtn.textContent = t('unlockTry');
+      sheetNote.textContent = t('sheetNoteDemo');
+      if(reason==='sound') paywallReason.textContent = t('paywallReasonSound')(extra||'');
+      else if(reason==='mix') paywallReason.textContent = t('paywallReasonMix');
+      else if(reason==='preset') paywallReason.textContent = t('paywallReasonPreset');
+      else paywallReason.textContent = t('paywallReasonDefault');
     }
     paywallOverlay.classList.add('open');
   }
   function closePaywall(){ paywallOverlay.classList.remove('open'); }
-  document.getElementById('closePaywall').addEventListener('click', closePaywall);
+  closePaywallBtn.addEventListener('click', closePaywall);
   paywallOverlay.addEventListener('click', function(e){ if(e.target===paywallOverlay) closePaywall(); });
   unlockBtn.addEventListener('click', function(){
     state.isPremium = !state.isPremium;
@@ -867,10 +1007,47 @@
   document.getElementById('resetBtn').addEventListener('click', function(){
     Object.keys(activeSounds).forEach(function(id){ stopSound(id); });
     try{ localStorage.removeItem(STORAGE_KEY); }catch(e){}
+    var keepLang = state.lang;
     state = defaultState();
+    state.lang = keepLang;
     setTimer(null);
-    render();
+    applyLanguage();
   });
+
+  // ---------------- Language toggle ----------------
+  langToggleBtn.addEventListener('click', function(){
+    state.lang = state.lang === 'tr' ? 'en' : 'tr';
+    saveState();
+    applyLanguage();
+  });
+  function applyLanguage(){
+    document.documentElement.lang = state.lang;
+    document.getElementById('tagline').textContent = t('tagline');
+    document.getElementById('soundsHeading').textContent = t('soundsHeading');
+    document.getElementById('timerHeading').textContent = t('timerHeading');
+    document.getElementById('mixesHeading').textContent = t('mixesHeading');
+    savePresetBtn.textContent = t('savePresetBtn');
+    presetNameInput.placeholder = t('presetNamePlaceholder');
+    confirmSaveBtn.textContent = t('confirmSaveBtn');
+    document.getElementById('footDesc').textContent = t('footDesc');
+    document.getElementById('footVersion').textContent = t('footVersion');
+    document.getElementById('resetBtn').textContent = t('resetBtn');
+    document.getElementById('adLabel').textContent = t('adLabel');
+    document.getElementById('adText').textContent = t('adText');
+    masterToggleBtn.setAttribute('aria-label', t('masterToggleAria'));
+    document.getElementById('pwFeat1').textContent = t('pwFeat1');
+    document.getElementById('pwFeat2').textContent = t('pwFeat2');
+    document.getElementById('pwFeat3').textContent = t('pwFeat3');
+    document.getElementById('pwFeat4').textContent = t('pwFeat4');
+    closePaywallBtn.textContent = t('closePaywall');
+    langToggleBtn.textContent = t('langToggleLabel');
+    SOUNDS.forEach(function(sound){
+      if(tileNameEls[sound.id]) tileNameEls[sound.id].textContent = t(sound.nameKey);
+      if(tileSoonBadgeEls[sound.id]) tileSoonBadgeEls[sound.id].textContent = t('tileSoon');
+    });
+    renderTimerChipLabels();
+    render();
+  }
 
   // ---------------- Render ----------------
   function render(){
@@ -883,26 +1060,26 @@
 
     var n = activeCount();
     if(n===0){
-      playerStatus.textContent = 'Sessiz';
-      playerSub.textContent = 'bir ses seç';
+      playerStatus.textContent = t('silent');
+      playerSub.textContent = t('pickSound');
       masterToggleBtn.disabled = true;
     } else {
       masterToggleBtn.disabled = false;
       var names = Object.keys(activeSounds).map(function(id){
-        return SOUNDS.filter(function(s){return s.id===id;})[0].name;
+        return t(SOUNDS.filter(function(s){return s.id===id;})[0].nameKey);
       });
       playerStatus.textContent = names.join(' + ');
-      playerSub.textContent = masterSuspended ? 'duraklatıldı' : (n+' ses çalıyor');
+      playerSub.textContent = masterSuspended ? t('paused') : t('playing')(n);
     }
     masterIcon.innerHTML = masterSuspended
       ? '<path d="M8 5v14l11-7z"/>'
       : '<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>';
 
-    mixHint.textContent = state.isPremium ? 'PRO: sınırsız karıştırma' : 'Ücretsizde tek seferde 1 ses';
+    mixHint.textContent = state.isPremium ? t('mixHintPro') : t('mixHintFree');
     adBanner.classList.toggle('hidden', state.isPremium);
     upgradeChip.textContent = state.isPremium ? 'PRO ✓' : 'PRO';
     upgradeChip.classList.toggle('is-pro', state.isPremium);
-    planPillText.textContent = state.isPremium ? 'PRO (DEMO)' : 'ÜCRETSİZ SÜRÜM';
+    planPillText.textContent = state.isPremium ? t('planPro') : t('planFree');
 
     renderTimer(state.timerEndAt ? state.timerEndAt-Date.now() : null);
     renderPresets();
@@ -943,7 +1120,7 @@
   // ---------------- Init ----------------
   initStars();
   setTimer(null);
-  render();
+  applyLanguage();
 
   if('serviceWorker' in navigator){
     window.addEventListener('load', function(){
